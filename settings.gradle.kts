@@ -8,20 +8,6 @@ pluginManagement {
         maven("https://repo.essential.gg/repository/maven-public")
     }
     plugins {
-        val egtVersion = "0.1.10"
-        id("gg.essential.multi-version.root") version egtVersion
+        id("gg.essential.defaults") version "0.5.0"
     }
-}
-
-rootProject.buildFileName = "root.gradle.kts"
-
-listOf(
-    "1.8.9"
-).forEach { version ->
-    include(":$version")
-    project(":$version").apply {
-        projectDir = file("versions/$version")
-        buildFileName = "../../build.gradle.kts"
-    }
-
 }

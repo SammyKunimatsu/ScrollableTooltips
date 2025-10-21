@@ -1,47 +1,38 @@
 package club.sk1er.mods.scrollabletooltips;
 
 import club.sk1er.mods.scrollabletooltips.command.ScrollableTooltipsCommand;
+import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraftforge.client.ClientCommandHandler;
-import net.minecraftforge.common.ForgeVersion;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-@Mod(modid = ScrollableTooltips.MOD_ID, name = ScrollableTooltips.MOD_NAME, version = ScrollableTooltips.MOD_VERSION, clientSideOnly = true)
+@Mod(ScrollableTooltips.MOD_ID)
 public class ScrollableTooltips {
+    public static final String MOD_ID = "scrollable_tooltips";
+    public static Screen displayScreen = null;
 
-    // todo: migrate modid to scrollable_tooltips
-    public static final String MOD_ID = "text_overflow_scroll";
-    public static final String MOD_VERSION = "1.4.0";
-    public static final String MOD_NAME = "Scrollable Tooltips";
-
-    public static GuiScreen displayScreen = null;
-
-    @Mod.EventHandler
-    public void loadComplete(FMLLoadCompleteEvent event) {
-        ClientCommandHandler.instance.registerCommand(new ScrollableTooltipsCommand());
+    public ScrollableTooltips() {
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new TooltipRenderer());
+        MinecraftForge.EVENT_BUS.register(new GuiUtilsOverride());
+    }
+
+    @SubscribeEvent
+    public void onRegisterCommands(RegisterClientCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        new ScrollableTooltipsCommand(dispatcher);
     }
 
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (displayScreen == null) return;
-        Minecraft.getMinecraft().displayGuiScreen(displayScreen);
+        Minecraft.getInstance().setScreen(displayScreen);
         displayScreen = null;
-    }
-
-    @SubscribeEvent
-    public void joinWorld(WorldEvent.Load event) {
-        //noinspection ConstantConditions
-        if (!ForgeVersion.getVersion().contains("2318") && ForgeVersion.mcVersion.equalsIgnoreCase("1.8.9")) {
-            Minecraft.getMinecraft().thePlayer.sendChatMessage("Outdated Forge");
-            Minecraft.getMinecraft().thePlayer.sendChatMessage("Scrollable Tooltips will not work on anything below Forge build 2318.\nPlease update Forge.");
-        }
     }
 }
